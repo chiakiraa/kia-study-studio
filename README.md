@@ -20,9 +20,12 @@ Compila con un JDK moderno:
 
 ```powershell
 New-Item -ItemType Directory -Force build
-javac --release 8 -encoding UTF-8 -d build PianoStudio.java ModernPlanner.java JoyPlanner.java ReadablePlanner.java
+javac --release 8 -encoding UTF-8 -d build PianoStudio.java ModernPlanner.java JoyPlanner.java ReadablePlanner.java CalendarPlanner.java
 jar cfe PianoStudio.jar ReadablePlanner -C build .
 java -Djava.awt.headless=true -jar PianoStudio.jar --self-test
 ```
 
 Dopo la compilazione aggiorna `version.json` con numero versione e SHA-256 del JAR. Pubblica JAR, sorgenti e manifest nello stesso commit. Il piano incluso riguarda il periodo 27 novembre - 2 dicembre 2026; l'elenco del PDF non e ancora stato verificato.
+
+## Calendario
+Calendario mensile con eventi, appelli di esame, lezioni e scadenze. Seleziona un giorno e aggiungi titolo, data, ora facoltativa e note. Puoi modificare o eliminare gli impegni. I dati restano nel salvataggio locale insieme ai progressi; non sono sincronizzati con Google Calendar o altri dispositivi.
