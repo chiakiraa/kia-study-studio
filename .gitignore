@@ -1,0 +1,7 @@
+build/
+*.class
+*.download
+*.previous.jar
+progressi.properties
+Kia-Study-Planner.zip
+.idea/
