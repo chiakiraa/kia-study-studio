@@ -10,7 +10,7 @@ $script:testHash = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash
 $script:testMode = 'valid'
 function Invoke-RestMethod { param($Uri,$TimeoutSec,$Headers)
     if ($script:testMode -eq 'offline') { throw 'Offline simulato' }
-    @{version='test';sha256=if($script:testMode -eq 'invalid'){'0'*64}else{$script:testHash}}
+    @{version='1.2.0';sha256=if($script:testMode -eq 'invalid'){'0'*64}else{$script:testHash}}
 }
 function Invoke-WebRequest { param($Uri,$OutFile,[switch]$UseBasicParsing,$TimeoutSec,$Headers) Copy-Item -LiteralPath $fixture -Destination $OutFile }
 . (Join-Path $testDir 'Sincronizza.ps1') -NoLaunch

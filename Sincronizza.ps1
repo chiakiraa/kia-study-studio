@@ -16,13 +16,17 @@ try {
     $manifest = Invoke-RestMethod -Uri $manifestUrl -TimeoutSec 20 -Headers @{'Cache-Control'='no-cache'}
     if ($manifest.sha256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'Manifest di aggiornamento non valido.' }
     $currentHash = if (Test-Path -LiteralPath $jarPath) { (Get-FileHash -LiteralPath $jarPath -Algorithm SHA256).Hash } else { '' }
-    if ($currentHash -eq $manifest.sha256) { Write-Host ('App gia aggiornata: ' + $manifest.version) }
+    $localVersion = [version]'0.0.0'
+    try { $localVersion = [version]((Get-Content -LiteralPath (Join-Path $appDir 'version.json') -Raw | ConvertFrom-Json).version) } catch {}
+    if ($currentHash -and $localVersion -gt [version]$manifest.version) { Write-Host 'La copia locale e piu recente: nessun downgrade.' }
+    elseif ($currentHash -eq $manifest.sha256) { Write-Host ('App gia aggiornata: ' + $manifest.version) }
     elseif ($CheckOnly) { Write-Host ('Aggiornamento disponibile: ' + $manifest.version) }
     else {
         Invoke-WebRequest -Uri $jarUrl -OutFile $stagedPath -UseBasicParsing -TimeoutSec 60 -Headers @{'Cache-Control'='no-cache'}
         if ((Get-FileHash -LiteralPath $stagedPath -Algorithm SHA256).Hash -ne $manifest.sha256) { throw 'Verifica del download fallita. App precedente conservata; riprova.' }
         if (Test-Path -LiteralPath $jarPath) { [IO.File]::Replace($stagedPath, $jarPath, $backupPath) }
         else { Move-Item -LiteralPath $stagedPath -Destination $jarPath }
+        $manifest | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $appDir 'version.json') -Encoding ascii
         Write-Host ('Sincronizzata versione ' + $manifest.version)
     }
 } catch {
